@@ -1,0 +1,47 @@
+name: RSKMS advanced integrations
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  dense-pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check -r advanced/requirements.txt
+      - run: python -m unittest discover -s advanced -p 'test_advanced.py' -v
+      - name: Prepare verified pretrained model
+        run: python advanced/rskms.py --model-dir "${{ runner.temp }}/e5" model-prepare
+      - name: Actual offline multilingual dense smoke
+        run: python advanced/smoke.py dense --model-dir "${{ runner.temp }}/e5"
+  graphify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check graphifyy==0.9.129 pypdf==6.1.1
+      - run: python advanced/smoke.py graphify
+  qmd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check pypdf==6.1.1
+      - run: npm install -g @tobilu/qmd@2.9.0
+      - run: python advanced/smoke.py qmd

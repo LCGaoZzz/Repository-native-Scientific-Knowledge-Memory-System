@@ -33,3 +33,7 @@ This release implements lexical BM25, not embeddings, not Graphify, not autonomo
 Run `npm test` for core and real Git CLI integration; `node src/cli.cjs gate BASE_COMMIT` checks append-only history and knowledge update discipline after committing a research change.
 
 `source-search QUERY` retrieves raw source chunks for exploration (historical material may appear). Evaluation now reports both whole-document and 1,200-character overlapping-chunk BM25 baselines. This comparison assesses evidence retrieval and payload size, not generative answer accuracy.
+
+## Optional advanced retrieval
+
+[Advanced extension](advanced/README.md): local pretrained multilingual E5 dense retrieval and hybrid RRF, page-provenanced PDF text ingestion, isolated Graphify code navigation and QMD adapters. The original dependency-free core is unchanged. See the advanced CI workflow for actual model/adapter tests; do not equate a wrapper or fixture with verified private-project performance.
