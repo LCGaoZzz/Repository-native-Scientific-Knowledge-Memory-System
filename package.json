@@ -6,9 +6,10 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node test/core.test.cjs && node test/cli.integration.cjs"
+    "test": "node test/core.test.cjs && node test/cli.integration.cjs && node --test test/governance.test.cjs"
   },
   "bin": {
-    "rskms": "src/cli.cjs"
+    "rskms": "src/cli.cjs",
+    "rskms-governance": "src/governance.cjs"
   }
 }
