@@ -115,7 +115,7 @@ function render(l){
   const st=states(l),sm=new Map(l.sources.map(s=>[s.id,s]));
   let lines=['# Current scientific memory','', 'Generated view; ledger.json is canonical. Current means not superseded, not scientific acceptance. Recheck original evidence.',''];
   for(const c of l.claims.filter(c=>st[c.id]!=='HISTORICAL')){lines.push('## '+c.id+' — '+c.subject+' / '+c.predicate,'',c.statement,'','Scope: '+c.scope+' | '+c.kind+' | '+c.review+' | '+st[c.id],'','Limitations: '+c.limitations,'');for(const e of c.evidence){const s=sm.get(e.source);lines.push('- '+e.role+': '+s.path+' @ '+s.ref+' ('+s.blob+') — '+e.anchor);}if(c.supersedes.length)lines.push('- Supersedes: '+c.supersedes.join(', ')+' — '+c.revision_reason);lines.push('');}
-  return lines.join('\n')+'\n';
+  return lines.join('\n').trimEnd()+'\n';
 }
 function chunks(docs,size=1200,overlap=160){
   if(!Number.isInteger(size)||size<200||!Number.isInteger(overlap)||overlap<0||overlap>=size)throw Error('invalid chunk sizes');
