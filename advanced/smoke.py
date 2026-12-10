@@ -13,6 +13,19 @@ def main():
     p.add_argument("--model-dir",type=Path)
     p.add_argument("--qmd-embed",action="store_true")
     args=p.parse_args()
+    # Only synthetic fixtures: expose subprocess diagnostics for failed adapter tests.
+    real_run=a.run
+    def fixture_run(argv,cwd,env=None,timeout=300,binary=False):
+        import subprocess
+        if str(argv[0]) in ("graphify","qmd"):
+            q=subprocess.run([str(x) for x in argv],cwd=cwd,env=env,capture_output=True,timeout=timeout)
+            if q.returncode:
+                print(q.stdout.decode("utf-8",errors="replace")[-6000:])
+                print(q.stderr.decode("utf-8",errors="replace")[-6000:])
+                raise RuntimeError("synthetic adapter failed: "+str(q.returncode))
+            return q.stdout if binary else q.stdout.decode("utf-8")
+        return real_run(argv,cwd,env,timeout,binary)
+    a.run=fixture_run
     with tempfile.TemporaryDirectory() as d:
         base=Path(d);root=base/"repo";cache=base/"cache";cache.mkdir(mode=0o700)
         ref,ledger=fixture(root);docs=a.checked_ledger(root)

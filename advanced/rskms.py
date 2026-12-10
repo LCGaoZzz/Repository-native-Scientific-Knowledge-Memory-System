@@ -562,7 +562,7 @@ def graphify_build(root,cache,m):
         target=stage/path;target.parent.mkdir(parents=True,exist_ok=True,mode=0o700);target.write_bytes(data)
     if not ready.exists():
         env=local_env(base/"home")
-        run(["graphify","extract",stage,"--code-only","--backend","none","--no-viz"],base,env,timeout=1200)
+        run(["graphify","extract",stage,"--code-only","--no-dedup","--no-viz"],base,env,timeout=1200)
     graphpath=stage/"graphify-out/graph.json"
     g=read_json(graphpath)
     if not isinstance(g.get("nodes"),list) or not g["nodes"]:fail("Graphify output missing nodes")
