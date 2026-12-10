@@ -1,0 +1,25 @@
+{
+  "environment": "Code Mode JavaScript isolate; actual exported core and selftest functions executed before commit; not Node filesystem/CLI test",
+  "passed": 19,
+  "tests": [
+    "valid pinned source",
+    "reject invalid path",
+    "reject forged anchor",
+    "reject stale active source",
+    "reject dangling evidence",
+    "reject unmarked contradiction",
+    "allow explicit unresolved contradiction",
+    "reject cross-scope replacement",
+    "reject revision cycle",
+    "reject duplicate",
+    "reject unsupported acceptance",
+    "append retains history",
+    "current-only search",
+    "explicit history",
+    "graph links evidence and revision",
+    "CJK retrieval",
+    "render excludes historical section",
+    "evaluation executes",
+    "reject overwriting delta"
+  ]
+}
