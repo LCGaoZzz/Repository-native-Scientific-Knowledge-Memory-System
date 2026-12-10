@@ -65,7 +65,7 @@ test('reject symlink and noncanonical root filename',t=>{
 });
 test('reject unsafe engine path and non-root directory',t=>{
  const f=fixture(t);for(const v of ['../x','/tmp/x','a;cmd','knowledge/x','a//b'])assert.throws(()=>G.validateDir(v));
- assert.notEqual(f.run('plan','--root',path.join(f.root,'phases')).status,0);
+ assert.notEqual(cp.spawnSync(process.execPath,[CLI,'plan','--root',path.join(f.root,'phases')],{encoding:'utf8'}).status,0);
 });
 test('render is usable without target repository',t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'rskms-render-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
