@@ -10,7 +10,7 @@ function run(){
  const print=x=>process.stdout.write(JSON.stringify(x,null,2)+'\n');
  function save(p,x){const temp=p+'.tmp-'+process.pid;try{fs.writeFileSync(temp,x,{flag:'wx',mode:0o600});fs.renameSync(temp,p);}finally{if(fs.existsSync(temp))fs.unlinkSync(temp);}}
  if(cmd==='inventory'){
-   const ref=args[0]||'HEAD',sha=git(root,['rev-parse','--verify',ref+'^{commit}']).trim(),rows=git(root,['ls-tree','-r','-l','-z',sha]).split('\0').filter(Boolean).map(s=>{const i=s.indexOf('\t'),[mode,type,blob,bytes]=s.slice(0,i).trim().split(/\s+/);return {path:s.slice(i+1),type,blob,bytes:bytes==='-'?null:Number(bytes)};});
+   const ref=args.find(x=>x!=='--paths')||'HEAD',sha=git(root,['rev-parse','--verify',ref+'^{commit}']).trim(),rows=git(root,['ls-tree','-r','-l','-z',sha]).split('\0').filter(Boolean).map(s=>{const i=s.indexOf('\t'),[mode,type,blob,bytes]=s.slice(0,i).trim().split(/\s+/);return {path:s.slice(i+1),type,blob,bytes:bytes==='-'?null:Number(bytes)};});
    const byExtension={};for(const x of rows){const k=path.extname(x.path).toLowerCase()||'(none)';byExtension[k]=(byExtension[k]||0)+1;}print({ref:sha,count:rows.length,byExtension,...(args.includes('--paths')?{paths:rows}:{})});return;
  }
  if(cmd==='init'){
@@ -18,6 +18,19 @@ function run(){
    fs.writeFileSync(file,JSON.stringify({schema_version:1,project:name,baseline:git(root,['rev-parse','HEAD']).trim(),sources:[],claims:[],conflicts:[]},null,2)+'\n',{flag:'wx'});return;
  }
  const l=load(file);
+ if(cmd==='gate'){
+   const base=args[0];if(!base||args.length!==1)throw Error('gate BASE_COMMIT');
+   const sha=git(root,['rev-parse','--verify',base+'^{commit}']).trim();
+   const v=M.validate(l,read);if(v.errors.length)throw Error(v.errors.join('\n'));
+   let old=null;try{old=JSON.parse(git(root,['show',sha+':knowledge/ledger.json']));}catch(e){if(git(root,['ls-tree',sha,'knowledge/ledger.json']).trim())throw e;}
+   const changes=git(root,['diff','--name-only','-z',sha,'HEAD']).split('\0').filter(Boolean);
+   if(old){
+     const issues=M.checkAppendOnly(old,l);if(issues.length)throw Error(issues.join('\n'));
+     const watch=changes.filter(p=>/^(phases\/|manifests\/|ref-article\/|REVISIONS\.md$|REPORTING_ENTRY\.md$)/.test(p));
+     if(watch.length&&!changes.includes('knowledge/ledger.json')&&!changes.some(p=>/^knowledge\/history\/NO_DELTA_[A-Za-z0-9_.-]+\.md$/.test(p)))throw Error('research changes need an append-only knowledge delta or reviewed NO_DELTA note');
+   }
+   print({base:sha,changed_paths:changes.length,initial_install:!old,validation:'PASS'});return;
+ }
  if(cmd==='validate'){const v=M.validate(l,read);print(v);if(v.errors.length)process.exitCode=1;return;}
  if(cmd==='apply'){
    if(args.length!==1)throw Error('apply DELTA.json');const lock=file+'.lock';const fd=fs.openSync(lock,'wx',0o600);
@@ -33,6 +46,6 @@ function run(){
    const spec=load(path.resolve(args[0]||path.join(dir,'evals','cases.json'))),byId=new Map(l.sources.map(s=>[s.id,s]));
    const docs=spec.baseline_sources.map(id=>{const s=byId.get(id);if(!s)throw Error('unknown baseline source '+id);const got=read(s,s.ref);if(!got||got.blob!==s.blob)throw Error('baseline source unavailable '+id);return {id,text:s.path+'\n'+got.text};});
    print(M.evaluate(l,docs,spec.cases,spec.k||3));
- }else throw Error('Commands: init PROJECT, inventory [REF] [--paths], validate, apply DELTA.json, search QUERY [--history], graph, neighbors ENTITY, render, evaluate CASES.json');
+ }else throw Error('Commands: init PROJECT, inventory [REF] [--paths], validate, gate BASE_COMMIT, apply DELTA.json, search QUERY [--history], graph, neighbors ENTITY, render, evaluate CASES.json');
 }
 try{run();}catch(e){process.stderr.write(e.message+'\n');process.exitCode=1;}

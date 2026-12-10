@@ -1,10 +1,10 @@
 'use strict';
 function selftest(M) {
  const ref='a'.repeat(40),blob='b'.repeat(40),source={id:'s1',path:'reports/result.md',ref,blob,title:'Source',access:'REPO_METADATA_APPROVED'};
- const read=(s,r)=>({blob,text:'The prior count 85 was revised to 51; candidates remain unchanged.'});
- const c={id:'c1',subject:'candidate',predicate:'count',scope:'assay A',object:'85',statement:'Prior count 85',kind:'observation',review:'REVIEW_REQUIRED',tags:['strong','candidate'],limitations:'Not causal.',evidence:[{source:'s1',anchor:'prior count 85',role:'SUPPORTS'}],supersedes:[]};
+ const read=(s,r)=>({blob,text:'The prior count 12 was revised to 7; candidates remain unchanged.'});
+ const c={id:'c1',subject:'candidate',predicate:'count',scope:'assay A',object:'12',statement:'Prior count 12',kind:'observation',review:'REVIEW_REQUIRED',tags:['strong','candidate'],limitations:'Not causal.',evidence:[{source:'s1',anchor:'prior count 12',role:'SUPPORTS'}],supersedes:[]};
  const l={schema_version:1,project:'synthetic',baseline:ref,sources:[source],claims:[c],conflicts:[]};
- const n={...c,id:'c2',object:'51',statement:'Strong candidate count revised to 51',evidence:[{source:'s1',anchor:'revised to 51',role:'SUPPORTS'}],supersedes:['c1'],revision_reason:'Recalibration'};
+ const n={...c,id:'c2',object:'7',statement:'Strong candidate count revised to 7',evidence:[{source:'s1',anchor:'revised to 7',role:'SUPPORTS'}],supersedes:['c1'],revision_reason:'Recalibration'};
  const out=[];const t=(name,fn)=>{if(!fn())throw Error('FAIL '+name);out.push(name);};
  t('valid pinned source',()=>M.validate(l,read).errors.length===0);
  t('reject invalid path',()=>M.validate({...l,sources:[{...source,path:'../x.md'}]}).errors.length>0);
@@ -26,6 +26,9 @@ function selftest(M) {
  t('render excludes historical section',()=>!M.render(updated).includes('## c1')&&M.render(updated).includes('## c2'));
  t('evaluation executes',()=>M.evaluate(updated,[{id:'s1',text:read().text}],[{id:'q',query:'candidate count',expected_sources:['s1'],expected_claims:['c2']}]).claim_hits===1);
  t('reject overwriting delta',()=>{try{M.append(l,{baseline:ref},read);return false}catch{return true}});
+ t('append-only gate rejects old mutation',()=>M.checkAppendOnly(l,{...updated,claims:[{...c,object:'999'},n]}).length>0);
+ t('append-only gate accepts revision',()=>M.checkAppendOnly(l,updated).length===0);
+ t('resolved conflict no longer marks successor',()=>M.states({...updated,conflicts:[{id:'x',claims:['c1','c2'],reason:'old'}]}).c2==='CURRENT');
  return {passed:out.length,tests:out};
 }
 module.exports=selftest;

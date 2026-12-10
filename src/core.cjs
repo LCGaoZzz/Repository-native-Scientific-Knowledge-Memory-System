@@ -13,7 +13,7 @@ const pathok=x=>typeof x==='string'&&x.length>0&&!/[\x00-\x1f\\]/.test(x)&&!x.st
 const json=x=>JSON.stringify(x);
 function states(l) {
   const replaced=new Set(arr(l.claims).flatMap(c=>arr(c.supersedes)));
-  const pairs=new Set(arr(l.conflicts).flatMap(c=>arr(c.claims)));
+  const pairs=new Set(arr(l.conflicts).filter(c=>arr(c.claims).every(id=>!replaced.has(id))).flatMap(c=>arr(c.claims)));
   return Object.fromEntries(arr(l.claims).map(c=>[c.id,replaced.has(c.id)?'HISTORICAL':pairs.has(c.id)?'CONFLICT':'CURRENT']));
 }
 function validate(l,read) {
@@ -72,6 +72,12 @@ function validate(l,read) {
   }else warnings.push('Source bytes not checked (structural validation only)');
   return {errors:[...new Set(errors)],warnings:[...new Set(warnings)]};
 }
+function checkAppendOnly(old,next){
+ const errors=[];
+ for(const k of ['schema_version','project','baseline'])if(json(old[k])!==json(next[k]))errors.push('immutable ledger field changed '+k);
+ for(const k of ['sources','claims','conflicts'])if(!Array.isArray(next[k])||old[k].some((x,i)=>json(x)!==json(next[k][i])))errors.push('prior ledger rows changed/reordered '+k);
+ return errors;
+}
 function append(l,delta,read){
   if(!delta||Object.keys(delta).some(k=>!['sources','claims','conflicts'].includes(k))||Object.values(delta).some(v=>!Array.isArray(v)))throw Error('delta may only append sources, claims, conflicts arrays');
   const next={...l,sources:[...l.sources,...arr(delta.sources)],claims:[...l.claims,...arr(delta.claims)],conflicts:[...l.conflicts,...arr(delta.conflicts)]};
@@ -95,9 +101,9 @@ function search(l,query,k=5,history=false){
 function graph(l){
   const st=states(l),nodes=new Map(),edges=[];
   const node=(id,label,type)=>{nodes.set(id,{id,label,type});return id;};
-  const term=x=>'term:'+norm(x);
+  const term=(type,x)=>'@'+type+':'+norm(x);
   for(const s of l.sources)node(s.id,s.title,'source');
-  for(const c of l.claims){node(c.id,c.statement,'claim');const sub=node(term(c.subject),c.subject,'entity'),obj=node(term(c.object),c.object,'value');edges.push({from:sub,to:c.id,type:'SUBJECT_OF'},{from:c.id,to:obj,type:c.predicate,scope:c.scope,state:st[c.id],kind:c.kind,review:c.review});for(const e of c.evidence)edges.push({from:e.source,to:c.id,type:e.role});for(const old of c.supersedes)edges.push({from:c.id,to:old,type:'SUPERSEDES'});}
+  for(const c of l.claims){node(c.id,c.statement,'claim');const sub=node(term('entity',c.subject),c.subject,'entity'),obj=node(term('value',c.object),c.object,'value');edges.push({from:sub,to:c.id,type:'SUBJECT_OF'},{from:c.id,to:obj,type:c.predicate,scope:c.scope,state:st[c.id],kind:c.kind,review:c.review});for(const e of c.evidence)edges.push({from:e.source,to:c.id,type:e.role});for(const old of c.supersedes)edges.push({from:c.id,to:old,type:'SUPERSEDES'});}
   for(const x of l.conflicts)edges.push({from:x.claims[0],to:x.claims[1],type:'CONFLICTS_WITH',reason:x.reason});
   return {nodes:[...nodes.values()],edges};
 }
@@ -123,4 +129,4 @@ function evaluate(l,docs,cases,k=3){
   const n=rows.length,sum=k=>rows.reduce((a,x)=>a+Number(x[k]),0);
   return {k,n,baseline_hits:sum('baseline_hit'),memory_hits:sum('memory_hit'),claim_hits:sum('claim_hit'),baseline_stale_exposures:sum('baseline_stale_exposure'),memory_stale_exposures:sum('memory_stale_exposure'),baseline_chars:sum('baseline_chars'),memory_chars:sum('memory_chars'),rows};
 }
-module.exports={VERSION,validate,append,states,tokens,rank,search,graph,neighbors,render,evaluate};
+module.exports={VERSION,validate,append,checkAppendOnly,states,tokens,rank,search,graph,neighbors,render,evaluate};

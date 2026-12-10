@@ -1,6 +1,6 @@
 {
   "environment": "Code Mode JavaScript isolate; actual exported core and selftest functions executed before commit; not Node filesystem/CLI test",
-  "passed": 19,
+  "passed": 22,
   "tests": [
     "valid pinned source",
     "reject invalid path",
@@ -20,6 +20,9 @@
     "CJK retrieval",
     "render excludes historical section",
     "evaluation executes",
-    "reject overwriting delta"
+    "reject overwriting delta",
+    "append-only gate rejects old mutation",
+    "append-only gate accepts revision",
+    "resolved conflict no longer marks successor"
   ]
 }

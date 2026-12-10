@@ -29,3 +29,5 @@ See [protocol](docs/PROTOCOL.md), [schema](schema/ledger.schema.json), and [agen
 
 ## Limits and roadmap
 This release implements lexical BM25, not embeddings, not Graphify, not autonomous LLM extraction, not PDF parsing or external literature verification. The graph is a typed, deterministic claim–evidence graph, not an inferred biological network. No claim is scientifically certified by this software. Graphify/QMD/Docling/PaperQA/LightRAG can be evaluated later as optional adapters, not mandatory dependencies. Use authorized source allowlists; static validation cannot decide redistribution rights, truth, hidden contradictions, or detect every secret. The same curation/evaluation author can bias retrieval evaluations; use held-out questions and independent agents for stronger claims.
+
+Run `npm test` for core and real Git CLI integration; `node src/cli.cjs gate BASE_COMMIT` checks append-only history and knowledge update discipline after committing a research change.

@@ -6,7 +6,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node test/core.test.cjs"
+    "test": "node test/core.test.cjs && node test/cli.integration.cjs"
   },
   "bin": {
     "rskms": "src/cli.cjs"
