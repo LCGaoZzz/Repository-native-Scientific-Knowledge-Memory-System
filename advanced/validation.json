@@ -1,0 +1,30 @@
+{
+  "evaluated_commit": "f295befcdfcbb8c8cd355b06ebad478c1d424cf0",
+  "workflow_run_id": 48473377720,
+  "workflow_url": "https://github.com/LCGaoZzz/Repository-native-Scientific-Knowledge-Memory-System/actions/runs/48473377720",
+  "conclusion": "success",
+  "source": "Actual CI logs; public synthetic fixture only",
+  "jobs": {
+    "dense-pdf": {
+      "job_id": 148902892311,
+      "markers": [
+        "Ran 12 tests in 0.468s",
+        "OK",
+        "REAL_DENSE_PASS {\"dimension\": 384, \"embedded\": 3, \"reused\": 3, \"cross_lingual_top1\": \"calcium\", \"model\": {\"model\": \"Xenova/multilingual-e5-small\", \"revision\": \"761b726dd34fb83930e26aab4e9ac3899aa1fa78\", \"sha256\": {\"onnx/model_quantized.onnx\": \"f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193\", \"tokenizer.json\": \"0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39\"}, \"onnxruntime\": \"1.22.1\", \"tokenizers\": \"0.21.4\", \"pooling\": \"attention-mask mean + L2\", \"dimension\": 384, \"max_tokens\": 512, \"prefix\": \"e5\"}}"
+      ]
+    },
+    "graphify": {
+      "job_id": 148902892538,
+      "markers": [
+        "REAL_GRAPHIFY_PASS {\"nodes\": 3, \"edges\": 3, \"source_files\": 1}"
+      ]
+    },
+    "qmd": {
+      "job_id": 148902892648,
+      "markers": [
+        "REAL_QMD_LEXICAL_PASS {\"documents\": 2, \"top1\": \"calcium\"}",
+        "REAL_QMD_VECTOR_PASS {\"top1\": \"calcium\"}"
+      ]
+    }
+  }
+}
