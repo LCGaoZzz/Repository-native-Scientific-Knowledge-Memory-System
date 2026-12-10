@@ -11,9 +11,9 @@ try{
  const claim={id:'c1',subject:'signal',predicate:'count',scope:'fixture only',object:'7',statement:'Synthetic signal count 7',kind:'observation',review:'REVIEW_REQUIRED',limitations:'No causal evidence.',tags:['signal'],supersedes:[],evidence:[{source:'s1',anchor:'Synthetic signal count: 7',role:'SUPPORTS'}]};
  fs.writeFileSync(path.join(root,'delta.json'),JSON.stringify({sources:[source],claims:[claim]}));
  cmd('apply','delta.json');assert.deepEqual(JSON.parse(cmd('validate')).errors,[]);assert.equal(JSON.parse(cmd('search','signal count'))[0].id,'c1');
- assert.equal(JSON.parse(cmd('inventory','HEAD')).count,1);assert.equal(JSON.parse(cmd('graph')).edges.length,3);assert.match(cmd('render'),/Synthetic signal count 7/);
+ assert.equal(JSON.parse(cmd('source-search','signal count')).results[0].id,'s1');assert.equal(JSON.parse(cmd('inventory','HEAD')).count,1);assert.equal(JSON.parse(cmd('graph')).edges.length,3);assert.match(cmd('render'),/Synthetic signal count 7/);
  fs.mkdirSync(path.join(root,'knowledge','evals'));fs.writeFileSync(path.join(root,'knowledge','evals','cases.json'),JSON.stringify({baseline_sources:['s1'],cases:[{id:'q1',query:'signal count',expected_sources:['s1'],expected_claims:['c1']}]}));
- assert.equal(JSON.parse(cmd('evaluate')).claim_hits,1);git('add','knowledge');git('commit','-qm','memory');assert.equal(JSON.parse(cmd('gate',ref)).validation,'PASS');
+ assert.equal(JSON.parse(cmd('evaluate')).whole_document.claim_hits,1);git('add','knowledge');git('commit','-qm','memory');assert.equal(JSON.parse(cmd('gate',ref)).validation,'PASS');
  const before=git('rev-parse','HEAD');fs.writeFileSync(path.join(root,'report.md'),'Changed source.\n');git('add','report.md');git('commit','-qm','drift');
  const bad=cp.spawnSync(process.execPath,[cli,'validate'],{cwd:root,encoding:'utf8'});assert.equal(bad.status,1);assert.match(bad.stdout,/active source changed/);
  const gate=cp.spawnSync(process.execPath,[cli,'gate',before],{cwd:root,encoding:'utf8'});assert.equal(gate.status,1);

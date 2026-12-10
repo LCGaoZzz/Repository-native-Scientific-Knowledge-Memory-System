@@ -18,3 +18,5 @@ Freeze source corpus, queries, evidence IDs and metrics before testing. Baseline
 Optional external adapters must pin versions, operate on authorized files only, emit provenance and preserve the canonical ledger. They must not auto-promote facts or upload private contents.
 
 Use `gate BASE_COMMIT` after committing the proposed changes. It checks append-only prefix preservation and requires a memory delta or an explicit `knowledge/history/NO_DELTA_<id>.md` note for changed research paths. Such notes require human review; a path check does not establish semantic completeness. Do not reuse an old note. A project may extend watched paths.
+
+Optional generated views `knowledge/wiki/CURRENT_CLAIMS.md` and `knowledge/graph/graph.json` are checked by `gate` if present. Regenerate via CLI `render` and `graph` after a delta. `source-search` is explicitly raw/history-inclusive; do not use it as an authority selector.

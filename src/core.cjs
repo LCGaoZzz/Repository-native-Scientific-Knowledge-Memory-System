@@ -117,6 +117,10 @@ function render(l){
   for(const c of l.claims.filter(c=>st[c.id]!=='HISTORICAL')){lines.push('## '+c.id+' — '+c.subject+' / '+c.predicate,'',c.statement,'','Scope: '+c.scope+' | '+c.kind+' | '+c.review+' | '+st[c.id],'','Limitations: '+c.limitations,'');for(const e of c.evidence){const s=sm.get(e.source);lines.push('- '+e.role+': '+s.path+' @ '+s.ref+' ('+s.blob+') — '+e.anchor);}if(c.supersedes.length)lines.push('- Supersedes: '+c.supersedes.join(', ')+' — '+c.revision_reason);lines.push('');}
   return lines.join('\n')+'\n';
 }
+function chunks(docs,size=1200,overlap=160){
+  if(!Number.isInteger(size)||size<200||!Number.isInteger(overlap)||overlap<0||overlap>=size)throw Error('invalid chunk sizes');
+  return docs.flatMap(d=>{let a=[];for(let i=0;i<d.text.length;i+=size-overlap){a.push({...d,text:d.text.slice(i,i+size),offset:i});if(i+size>=d.text.length)break;}return a;});
+}
 function evaluate(l,docs,cases,k=3){
   let rows=[];
   for(const c of cases){
@@ -129,4 +133,4 @@ function evaluate(l,docs,cases,k=3){
   const n=rows.length,sum=k=>rows.reduce((a,x)=>a+Number(x[k]),0);
   return {k,n,baseline_hits:sum('baseline_hit'),memory_hits:sum('memory_hit'),claim_hits:sum('claim_hit'),baseline_stale_exposures:sum('baseline_stale_exposure'),memory_stale_exposures:sum('memory_stale_exposure'),baseline_chars:sum('baseline_chars'),memory_chars:sum('memory_chars'),rows};
 }
-module.exports={VERSION,validate,append,checkAppendOnly,states,tokens,rank,search,graph,neighbors,render,evaluate};
+module.exports={VERSION,validate,append,checkAppendOnly,states,tokens,rank,search,graph,neighbors,render,chunks,evaluate};

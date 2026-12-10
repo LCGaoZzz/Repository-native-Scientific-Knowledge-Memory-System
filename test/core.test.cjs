@@ -29,6 +29,7 @@ function selftest(M) {
  t('append-only gate rejects old mutation',()=>M.checkAppendOnly(l,{...updated,claims:[{...c,object:'999'},n]}).length>0);
  t('append-only gate accepts revision',()=>M.checkAppendOnly(l,updated).length===0);
  t('resolved conflict no longer marks successor',()=>M.states({...updated,conflicts:[{id:'x',claims:['c1','c2'],reason:'old'}]}).c2==='CURRENT');
+ t('chunked corpus preserves source identity',()=>M.chunks([{id:'s1',text:'x'.repeat(2500)}],1200,160).length===3&&M.chunks([{id:'s1',text:'x'.repeat(2500)}],1200,160).every(x=>x.id==='s1'));
  return {passed:out.length,tests:out};
 }
 module.exports=selftest;

@@ -27,8 +27,11 @@ function run(){
    if(old){
      const issues=M.checkAppendOnly(old,l);if(issues.length)throw Error(issues.join('\n'));
      const watch=changes.filter(p=>/^(phases\/|manifests\/|ref-article\/|REVISIONS\.md$|REPORTING_ENTRY\.md$)/.test(p));
-     if(watch.length&&!changes.includes('knowledge/ledger.json')&&!changes.some(p=>/^knowledge\/history\/NO_DELTA_[A-Za-z0-9_.-]+\.md$/.test(p)))throw Error('research changes need an append-only knowledge delta or reviewed NO_DELTA note');
+     const added=['sources','claims','conflicts'].some(k=>l[k].length>old[k].length);
+     if(watch.length&&!added&&!changes.some(p=>/^knowledge\/history\/NO_DELTA_[A-Za-z0-9_.-]+\.md$/.test(p)))throw Error('research changes need an append-only knowledge delta or reviewed NO_DELTA note');
    }
+   const views=[['wiki/CURRENT_CLAIMS.md',M.render(l)],['graph/graph.json',JSON.stringify(M.graph(l),null,2)+'\n']];
+   for(const [rel,expected] of views){const p=path.join(dir,rel);if(fs.existsSync(p)&&fs.readFileSync(p,'utf8')!==expected)throw Error('stale generated view '+rel+'; regenerate');}
    print({base:sha,changed_paths:changes.length,initial_install:!old,validation:'PASS'});return;
  }
  if(cmd==='validate'){const v=M.validate(l,read);print(v);if(v.errors.length)process.exitCode=1;return;}
@@ -42,10 +45,15 @@ function run(){
  else if(cmd==='graph')print(M.graph(l));
  else if(cmd==='neighbors')print(M.neighbors(l,args.join(' ')));
  else if(cmd==='render')process.stdout.write(M.render(l));
+ else if(cmd==='source-search'){
+   const q=args.join(' ').trim();if(!q)throw Error('source-search QUERY');
+   const docs=l.sources.map(s=>({id:s.id,path:s.path,ref:s.ref,text:s.path+'\n'+read(s,s.ref).text}));
+   print({warning:'Original source chunks may be historical; verify current claim and review state.',results:M.rank(q,M.chunks(docs),5)});
+ }
  else if(cmd==='evaluate'){
    const spec=load(path.resolve(args[0]||path.join(dir,'evals','cases.json'))),byId=new Map(l.sources.map(s=>[s.id,s]));
    const docs=spec.baseline_sources.map(id=>{const s=byId.get(id);if(!s)throw Error('unknown baseline source '+id);const got=read(s,s.ref);if(!got||got.blob!==s.blob)throw Error('baseline source unavailable '+id);return {id,text:s.path+'\n'+got.text};});
-   print(M.evaluate(l,docs,spec.cases,spec.k||3));
- }else throw Error('Commands: init PROJECT, inventory [REF] [--paths], validate, gate BASE_COMMIT, apply DELTA.json, search QUERY [--history], graph, neighbors ENTITY, render, evaluate CASES.json');
+   const whole=M.evaluate(l,docs,spec.cases,spec.k||3);const chunked=M.evaluate(l,M.chunks(docs,spec.chunk_chars||1200,spec.overlap_chars??160),spec.cases,spec.k||3);print({whole_document:whole,chunked_baseline:chunked});
+ }else throw Error('Commands: init PROJECT, inventory [REF] [--paths], validate, gate BASE_COMMIT, apply DELTA.json, search QUERY [--history], source-search QUERY, graph, neighbors ENTITY, render, evaluate CASES.json');
 }
 try{run();}catch(e){process.stderr.write(e.message+'\n');process.exitCode=1;}
